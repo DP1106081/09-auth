@@ -1,5 +1,5 @@
 import { cookies } from 'next/headers';
-
+import type { AxiosResponse } from 'axios';
 import { nextServer } from './api';
 import type { FetchNotesParams, FetchNotesResponse } from './clientApi';
 import type { Note } from '@/types/note';
@@ -37,24 +37,14 @@ export async function fetchNoteById(id: string): Promise<Note> {
 
 type SessionResponse = User | { success: boolean } | null;
 
-export async function checkSession(cookieHeader?: string): Promise<boolean> {
+export async function checkSession(cookieHeader?: string): Promise<AxiosResponse<SessionResponse>> {
   const cookie = cookieHeader ?? (await getCookieHeader());
 
-  try {
-    const { data } = await nextServer.get<SessionResponse>('/auth/session', {
-      headers: {
-        Cookie: cookie,
-      },
-    });
-
-    if (!data) {
-      return false;
-    }
-
-    return 'success' in data ? data.success : true;
-  } catch {
-    return false;
-  }
+  return nextServer.get<SessionResponse>('/auth/session', {
+    headers: {
+      Cookie: cookie,
+    },
+  });
 }
 
 export async function getMe(): Promise<User> {
